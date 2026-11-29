@@ -6,7 +6,7 @@ A collaborative pixel art gallery where visitors draw 32×32 tiles that are auto
 ![Next.js](https://img.shields.io/badge/Next.js-16-black)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Drizzle%20ORM-blue)
 
-Built by [Divyansh Verma](https://divyansh-verma-portfolio.vercel.app/).
+Built by [Divyansh Verma](https://www.divyanshverma.in/).
 
 ## Features
 

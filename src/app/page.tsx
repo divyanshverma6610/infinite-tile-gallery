@@ -40,24 +40,24 @@ export default function Home() {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <div className="text-[#888]">Loading…</div>
+        <div className="text-muted">Loading…</div>
       </div>
     );
   }
 
   if (!savedName) {
     return (
-      <div className="min-h-screen flex items-center justify-center p-4">
+      <div className="min-h-screen flex items-center justify-center px-4 py-14">
         <div className="w-full max-w-sm">
           <h1 className="text-2xl font-bold text-center mb-1 tracking-tight">
             Infinite Tile Gallery
           </h1>
-          <p className="text-sm text-[#888] text-center mb-8">
+          <p className="text-sm text-muted text-center mb-8">
             Draw a tile. Join the grid.
           </p>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-xs text-[#888] mb-1 uppercase tracking-wider">
+              <label className="block text-xs text-muted mb-1 uppercase tracking-wider">
                 Your Name
               </label>
               <input
@@ -66,14 +66,14 @@ export default function Home() {
                 onChange={(e) => setName(e.target.value)}
                 maxLength={20}
                 placeholder="Enter your name"
-                className="w-full border border-[#e0e0e0] px-3 py-2.5 text-sm focus:outline-none focus:border-[#111] transition-colors bg-white"
+                className="w-full border border-line px-3 py-2.5 text-sm focus:outline-none focus:border-ink transition-colors bg-surface"
                 autoFocus
               />
             </div>
             <button
               type="submit"
               disabled={name.trim().length === 0}
-              className="w-full bg-[#111] text-white py-2.5 text-sm font-medium disabled:opacity-30 hover:bg-black transition-colors"
+              className="w-full bg-ink text-surface py-2.5 text-sm font-medium disabled:opacity-30 hover:bg-emphasis transition-colors"
             >
               Continue
             </button>
@@ -84,24 +84,24 @@ export default function Home() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4">
+    <div className="min-h-screen flex items-center justify-center px-4 py-14">
       <div className="w-full max-w-sm text-center">
         <h1 className="text-2xl font-bold mb-1 tracking-tight">
           Infinite Tile Gallery
         </h1>
-        <p className="text-sm text-[#888] mb-8">
-          Welcome back, <span className="text-[#111] font-medium">{savedName}</span>
+        <p className="text-sm text-muted mb-8">
+          Welcome back, <span className="text-ink font-medium">{savedName}</span>
         </p>
         <div className="space-y-3">
           <button
             onClick={() => router.push("/gallery")}
-            className="w-full border border-[#111] bg-white text-[#111] py-3 text-sm font-medium hover:bg-[#f5f5f5] transition-colors"
+            className="w-full border border-ink bg-surface text-ink py-3 text-sm font-medium hover:bg-subtle transition-colors"
           >
             Browse Gallery
           </button>
           <button
             onClick={() => router.push("/draw")}
-            className="w-full bg-[#111] text-white py-3 text-sm font-medium hover:bg-black transition-colors"
+            className="w-full bg-ink text-surface py-3 text-sm font-medium hover:bg-emphasis transition-colors"
           >
             Draw a Tile
           </button>
@@ -112,7 +112,7 @@ export default function Home() {
             setSavedName(null);
             setName("");
           }}
-          className="mt-6 text-xs text-[#888] hover:text-[#111] transition-colors"
+          className="mt-6 text-xs text-muted hover:text-ink transition-colors"
         >
           Change name
         </button>

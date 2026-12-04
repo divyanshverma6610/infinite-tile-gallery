@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import "./globals.css";
 import { PWARegister } from "./pwa-register";
+import { ThemeSwitch } from "./theme-switch";
 
 export const metadata: Metadata = {
   title: "Infinite Tile Gallery",
@@ -27,15 +28,23 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: `
+          try {
+            if (localStorage.getItem("gallery-theme") === "dark") {
+              document.documentElement.dataset.theme = "dark";
+            }
+          } catch {}
+        ` }} />
         <link rel="icon" href="/icons/icon-192.png" />
         <link rel="apple-touch-icon" href="/icons/icon-192.png" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
         <meta name="mobile-web-app-capable" content="yes" />
       </head>
-      <body className="bg-white text-[#111] antialiased">
+      <body className="antialiased">
+        <ThemeSwitch />
         {children}
         <PWARegister />
       </body>

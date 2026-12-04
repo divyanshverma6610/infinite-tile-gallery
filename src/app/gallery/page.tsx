@@ -141,8 +141,9 @@ function GalleryContent() {
       const cam = cameraRef.current;
       const tileSize = TILE_RENDER_SIZE * cam.zoom;
 
-      // Clear
-      ctx.fillStyle = "#ffffff";
+      // Read the current theme when painting the gallery around the original tiles.
+      const colors = getComputedStyle(canvas);
+      ctx.fillStyle = colors.getPropertyValue("--bg").trim();
       ctx.fillRect(0, 0, w, h);
 
       // Calculate visible range (in tile coords)
@@ -167,7 +168,7 @@ function GalleryContent() {
       }
 
       // Draw grid lines
-      ctx.strokeStyle = "#f0f0f0";
+      ctx.strokeStyle = colors.getPropertyValue("--grid-line").trim();
       ctx.lineWidth = 1;
 
       // Vertical lines
@@ -206,18 +207,22 @@ function GalleryContent() {
       if (cam.zoom > 1) {
         const originX = centerX;
         const originY = centerY;
-        ctx.strokeStyle = "#ccc";
+        ctx.strokeStyle = colors.getPropertyValue("--line-dark").trim();
         ctx.lineWidth = 1;
         ctx.strokeRect(originX, originY, tileSize, tileSize);
       }
     });
   }, [loadChunk]);
 
-  // Resize handler
+  // Repaint the canvas when its size or theme changes.
   useEffect(() => {
-    const handleResize = () => render();
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
+    const observer = new MutationObserver(render);
+    observer.observe(document.documentElement, { attributeFilter: ["data-theme"] });
+    window.addEventListener("resize", render);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", render);
+    };
   }, [render]);
 
   // Periodic render to catch loaded images
@@ -415,19 +420,19 @@ function GalleryContent() {
   return (
     <div className="h-screen w-screen overflow-hidden relative no-overscroll">
       {/* Top bar */}
-      <div className="absolute top-0 left-0 right-0 z-10 flex items-center justify-between px-3 py-2 bg-white/90 border-b border-[#e0e0e0]">
+      <div className="theme-toolbar absolute top-0 left-0 right-0 z-10 gap-2 flex items-center justify-between px-3 py-2 bg-surface/90 border-b border-line">
         <button
           onClick={() => router.push("/")}
-          className="text-xs border border-[#e0e0e0] px-3 py-1.5 hover:border-[#111] transition-colors bg-white"
+          className="text-xs border border-line px-3 py-1.5 hover:border-ink transition-colors bg-surface"
         >
           ← Home
         </button>
-        <span className="text-xs text-[#888] font-medium">
+        <span className="text-xs text-muted font-medium">
           Infinite Tile Gallery
         </span>
         <button
           onClick={() => router.push("/draw")}
-          className="text-xs bg-[#111] text-white px-3 py-1.5 hover:bg-black transition-colors"
+          className="text-xs bg-ink text-surface px-3 py-1.5 hover:bg-emphasis transition-colors"
         >
           + Draw
         </button>
@@ -456,7 +461,7 @@ function GalleryContent() {
             cameraRef.current.zoom = Math.min(16, cameraRef.current.zoom * 1.3);
             render();
           }}
-          className="w-9 h-9 bg-white border border-[#e0e0e0] flex items-center justify-center text-lg hover:border-[#111] transition-colors"
+          className="w-9 h-9 bg-surface border border-line flex items-center justify-center text-lg hover:border-ink transition-colors"
         >
           +
         </button>
@@ -468,7 +473,7 @@ function GalleryContent() {
             );
             render();
           }}
-          className="w-9 h-9 bg-white border border-[#e0e0e0] flex items-center justify-center text-lg hover:border-[#111] transition-colors"
+          className="w-9 h-9 bg-surface border border-line flex items-center justify-center text-lg hover:border-ink transition-colors"
         >
           −
         </button>
@@ -477,7 +482,7 @@ function GalleryContent() {
             cameraRef.current = { x: 0, y: 0, zoom: 4 };
             render();
           }}
-          className="w-9 h-9 bg-white border border-[#e0e0e0] flex items-center justify-center text-xs hover:border-[#111] transition-colors"
+          className="w-9 h-9 bg-surface border border-line flex items-center justify-center text-xs hover:border-ink transition-colors"
           title="Reset view"
         >
           ⌂
@@ -486,10 +491,10 @@ function GalleryContent() {
 
       {/* Selected tile popover */}
       {selectedTile && (
-        <div className="absolute bottom-0 left-0 right-0 z-20 bg-white border-t border-[#e0e0e0] p-4 animate-slide-up">
+        <div className="absolute bottom-0 left-0 right-0 z-20 bg-surface border-t border-line p-4 animate-slide-up">
           <div className="max-w-md mx-auto">
             <div className="flex items-start gap-3">
-              <div className="w-16 h-16 border border-[#e0e0e0] shrink-0">
+              <div className="w-16 h-16 border border-line shrink-0">
                 {selectedTile.imageData && (
                   <img
                     src={`data:image/png;base64,${selectedTile.imageData}`}
@@ -501,17 +506,17 @@ function GalleryContent() {
               </div>
               <div className="flex-1 min-w-0">
                 <div className="text-sm font-medium">{selectedTile.name}</div>
-                <div className="text-xs text-[#888] mt-0.5">
+                <div className="text-xs text-muted mt-0.5">
                   Position: ({selectedTile.x}, {selectedTile.y})
                 </div>
-                <div className="text-xs text-[#888]">
+                <div className="text-xs text-muted">
                   {new Date(selectedTile.createdAt).toLocaleDateString()} at{" "}
                   {new Date(selectedTile.createdAt).toLocaleTimeString()}
                 </div>
               </div>
               <button
                 onClick={() => setSelectedTile(null)}
-                className="text-[#888] hover:text-[#111] text-lg shrink-0"
+                className="text-muted hover:text-ink text-lg shrink-0"
               >
                 ✕
               </button>
@@ -520,7 +525,7 @@ function GalleryContent() {
               <button
                 onClick={handleDelete}
                 disabled={deleting}
-                className="mt-3 w-full border border-[#111] text-[#111] py-2 text-xs font-medium hover:bg-[#111] hover:text-white transition-colors disabled:opacity-50"
+                className="mt-3 w-full border border-ink text-ink py-2 text-xs font-medium hover:bg-ink hover:text-surface transition-colors disabled:opacity-50"
               >
                 {deleting ? "Deleting…" : "Delete My Tile"}
               </button>
@@ -550,7 +555,7 @@ export default function GalleryPage() {
   return (
     <Suspense
       fallback={
-        <div className="h-screen w-screen flex items-center justify-center text-[#888]">
+        <div className="h-screen w-screen flex items-center justify-center text-muted">
           Loading gallery…
         </div>
       }

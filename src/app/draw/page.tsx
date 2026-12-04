@@ -267,60 +267,62 @@ export default function DrawPage() {
   const totalSize = cellSize * GRID_SIZE;
 
   return (
-    <div className="min-h-screen flex flex-col bg-white">
+    <div className="min-h-screen flex flex-col bg-surface">
       {/* Top toolbar */}
-      <div className="sticky top-0 z-10 bg-white border-b border-[#e0e0e0] px-3 py-2 flex items-center gap-2 overflow-x-auto">
-        <button
-          onClick={() => router.push("/")}
-          className="text-xs border border-[#e0e0e0] px-3 py-1.5 hover:border-[#111] transition-colors shrink-0"
-        >
-          ← Back
-        </button>
-        <div className="w-px h-6 bg-[#e0e0e0]" />
-        <button
-          onClick={() => setTool("pen")}
-          className={`text-xs px-3 py-1.5 border transition-colors shrink-0 ${
-            tool === "pen"
-              ? "bg-[#111] text-white border-[#111]"
-              : "border-[#e0e0e0] hover:border-[#111]"
-          }`}
-        >
-          Pen
-        </button>
-        <button
-          onClick={() => setTool("eraser")}
-          className={`text-xs px-3 py-1.5 border transition-colors shrink-0 ${
-            tool === "eraser"
-              ? "bg-[#111] text-white border-[#111]"
-              : "border-[#e0e0e0] hover:border-[#111]"
-          }`}
-        >
-          Eraser
-        </button>
-        <button
-          onClick={() => setTool("fill")}
-          className={`text-xs px-3 py-1.5 border transition-colors shrink-0 ${
-            tool === "fill"
-              ? "bg-[#111] text-white border-[#111]"
-              : "border-[#e0e0e0] hover:border-[#111]"
-          }`}
-        >
-          Fill
-        </button>
-        <div className="w-px h-6 bg-[#e0e0e0]" />
-        <button
-          onClick={handleUndo}
-          disabled={history.length === 0}
-          className="text-xs border border-[#e0e0e0] px-3 py-1.5 hover:border-[#111] transition-colors disabled:opacity-30 shrink-0"
-        >
-          Undo
-        </button>
-        <button
-          onClick={handleClear}
-          className="text-xs border border-[#e0e0e0] px-3 py-1.5 hover:border-[#111] transition-colors shrink-0"
-        >
-          Clear
-        </button>
+      <div className="theme-toolbar sticky top-0 z-10 flex items-center bg-surface border-b border-line pl-3 py-2">
+        <div className="flex items-center gap-2 overflow-x-auto">
+          <button
+            onClick={() => router.push("/")}
+            className="text-xs border border-line px-3 py-1.5 hover:border-ink transition-colors shrink-0"
+          >
+            ← Back
+          </button>
+          <div className="w-px h-6 bg-line" />
+          <button
+            onClick={() => setTool("pen")}
+            className={`text-xs px-3 py-1.5 border transition-colors shrink-0 ${
+              tool === "pen"
+                ? "bg-ink text-surface border-ink"
+                : "border-line hover:border-ink"
+            }`}
+          >
+            Pen
+          </button>
+          <button
+            onClick={() => setTool("eraser")}
+            className={`text-xs px-3 py-1.5 border transition-colors shrink-0 ${
+              tool === "eraser"
+                ? "bg-ink text-surface border-ink"
+                : "border-line hover:border-ink"
+            }`}
+          >
+            Eraser
+          </button>
+          <button
+            onClick={() => setTool("fill")}
+            className={`text-xs px-3 py-1.5 border transition-colors shrink-0 ${
+              tool === "fill"
+                ? "bg-ink text-surface border-ink"
+                : "border-line hover:border-ink"
+            }`}
+          >
+            Fill
+          </button>
+          <div className="w-px h-6 bg-line" />
+          <button
+            onClick={handleUndo}
+            disabled={history.length === 0}
+            className="text-xs border border-line px-3 py-1.5 hover:border-ink transition-colors disabled:opacity-30 shrink-0"
+          >
+            Undo
+          </button>
+          <button
+            onClick={handleClear}
+            className="text-xs border border-line px-3 py-1.5 hover:border-ink transition-colors shrink-0"
+          >
+            Clear
+          </button>
+        </div>
       </div>
 
       {/* Canvas area */}
@@ -329,7 +331,7 @@ export default function DrawPage() {
           ref={canvasRef}
           width={totalSize}
           height={totalSize}
-          className="touch-draw border border-[#e0e0e0]"
+          className="touch-draw border border-line"
           style={{ width: totalSize, height: totalSize, imageRendering: "pixelated" }}
           onMouseDown={handlePointerDown}
           onMouseMove={handlePointerMove}
@@ -353,8 +355,8 @@ export default function DrawPage() {
               }}
               className={`w-8 h-8 border-2 transition-all ${
                 color === c && tool !== "eraser"
-                  ? "border-[#111] scale-110"
-                  : "border-[#e0e0e0]"
+                  ? "border-ink scale-110"
+                  : "border-line"
               }`}
               style={{ backgroundColor: c }}
             />
@@ -363,14 +365,14 @@ export default function DrawPage() {
       </div>
 
       {/* Submit area */}
-      <div className="sticky bottom-0 bg-white border-t border-[#e0e0e0] p-3">
+      <div className="sticky bottom-0 bg-surface border-t border-line p-3">
         {!canSubmit ? (
-          <div className="text-center text-xs text-[#888] py-2">{limitMsg}</div>
+          <div className="text-center text-xs text-muted py-2">{limitMsg}</div>
         ) : (
           <button
             onClick={handleSubmit}
             disabled={submitting}
-            className="w-full bg-[#111] text-white py-3 text-sm font-medium disabled:opacity-50 hover:bg-black transition-colors"
+            className="w-full bg-ink text-surface py-3 text-sm font-medium disabled:opacity-50 hover:bg-emphasis transition-colors"
           >
             {submitting ? "Submitting…" : "Submit Tile"}
           </button>

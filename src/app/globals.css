@@ -69,3 +69,104 @@ html, body {
 .touch-draw {
   touch-action: none;
 }
+
+.drawing-page {
+  height: 100dvh;
+}
+
+.drawing-toolbar {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: .5rem;
+  padding-block: .375rem;
+  padding-left: .75rem;
+}
+
+.drawing-toolbar button {
+  min-height: 2.5rem;
+}
+
+.drawing-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .375rem;
+}
+
+.drawing-workspace {
+  display: grid;
+  grid-template-rows: minmax(12rem, 1fr) auto;
+  flex: 1;
+  width: min(100%, 48rem);
+  margin-inline: auto;
+  padding: clamp(.75rem, 2vmin, 1.5rem);
+  gap: .75rem;
+}
+
+.drawing-stage {
+  container-type: size;
+  display: grid;
+  place-items: center;
+}
+
+.drawing-canvas {
+  width: min(100cqw, 100cqh, 40rem);
+  height: auto;
+  aspect-ratio: 1;
+  outline: 1px solid var(--line);
+  image-rendering: pixelated;
+}
+
+.drawing-controls {
+  display: grid;
+  align-content: center;
+  gap: .75rem;
+  width: min(100%, 40rem);
+  justify-self: center;
+}
+
+.drawing-palette {
+  display: grid;
+  grid-template-columns: repeat(16, minmax(0, 1fr));
+  gap: .35rem;
+}
+
+@media (max-width: 40rem) {
+  .drawing-palette {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    width: min(100%, 22rem);
+    justify-self: center;
+  }
+}
+
+@media (max-width: 34rem) {
+  .drawing-toolbar {
+    grid-template-columns: 1fr;
+    padding-right: .75rem;
+  }
+
+  .drawing-tools {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+@media (orientation: landscape) and (max-height: 32rem) and (min-width: 32rem) {
+  .drawing-workspace {
+    grid-template-columns: minmax(0, 1fr) minmax(10rem, 32%);
+    grid-template-rows: minmax(12rem, 1fr);
+  }
+
+  .drawing-palette {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    width: min(100%, 11rem);
+    justify-self: center;
+  }
+}
+
+/* Keep mobile keyboards from zooming the page when a text field receives focus. */
+@media (max-width: 48rem) {
+  input:not([type="checkbox"]) {
+    font-size: 1rem;
+  }
+}

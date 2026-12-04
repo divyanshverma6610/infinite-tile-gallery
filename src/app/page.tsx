@@ -39,7 +39,7 @@ export default function Home() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
+      <div className="min-h-dvh flex items-center justify-center">
         <div className="text-muted">Loading…</div>
       </div>
     );
@@ -47,7 +47,7 @@ export default function Home() {
 
   if (!savedName) {
     return (
-      <div className="min-h-screen flex items-center justify-center px-4 py-14">
+      <div className="min-h-dvh flex items-center justify-center px-4 py-14">
         <div className="w-full max-w-sm">
           <h1 className="text-2xl font-bold text-center mb-1 tracking-tight">
             Infinite Tile Gallery
@@ -84,13 +84,13 @@ export default function Home() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 py-14">
+    <div className="min-h-dvh flex items-center justify-center px-4 py-14">
       <div className="w-full max-w-sm text-center">
         <h1 className="text-2xl font-bold mb-1 tracking-tight">
           Infinite Tile Gallery
         </h1>
         <p className="text-sm text-muted mb-8">
-          Welcome back, <span className="text-ink font-medium">{savedName}</span>
+          Welcome back, <span className="text-ink font-medium wrap-anywhere">{savedName}</span>
         </p>
         <div className="space-y-3">
           <button

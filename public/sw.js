@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tile-gallery-v2';
+const CACHE_NAME = 'tile-gallery-v3';
 const STATIC_ASSETS = [
   '/',
   '/draw',

@@ -418,21 +418,21 @@ function GalleryContent() {
   };
 
   return (
-    <div className="h-screen w-screen overflow-hidden relative no-overscroll">
+    <div className="h-dvh w-full overflow-hidden relative no-overscroll">
       {/* Top bar */}
       <div className="theme-toolbar absolute top-0 left-0 right-0 z-10 gap-2 flex items-center justify-between px-3 py-2 bg-surface/90 border-b border-line">
         <button
           onClick={() => router.push("/")}
-          className="text-xs border border-line px-3 py-1.5 hover:border-ink transition-colors bg-surface"
+          className="min-h-10 shrink-0 text-sm border border-line px-2 sm:px-3 py-1.5 hover:border-ink transition-colors bg-surface"
         >
           ← Home
         </button>
-        <span className="text-xs text-muted font-medium">
+        <span className="text-center text-xs sm:text-sm text-muted font-medium">
           Infinite Tile Gallery
         </span>
         <button
           onClick={() => router.push("/draw")}
-          className="text-xs bg-ink text-surface px-3 py-1.5 hover:bg-emphasis transition-colors"
+          className="min-h-10 shrink-0 text-sm bg-ink text-surface px-2 sm:px-3 py-1.5 hover:bg-emphasis transition-colors"
         >
           + Draw
         </button>
@@ -454,85 +454,91 @@ function GalleryContent() {
         onWheel={handleWheel}
       />
 
-      {/* Zoom controls */}
-      <div className="absolute bottom-4 right-4 z-10 flex flex-col gap-1">
-        <button
-          onClick={() => {
-            cameraRef.current.zoom = Math.min(16, cameraRef.current.zoom * 1.3);
-            render();
-          }}
-          className="w-9 h-9 bg-surface border border-line flex items-center justify-center text-lg hover:border-ink transition-colors"
-        >
-          +
-        </button>
-        <button
-          onClick={() => {
-            cameraRef.current.zoom = Math.max(
-              0.5,
-              cameraRef.current.zoom * 0.7
-            );
-            render();
-          }}
-          className="w-9 h-9 bg-surface border border-line flex items-center justify-center text-lg hover:border-ink transition-colors"
-        >
-          −
-        </button>
-        <button
-          onClick={() => {
-            cameraRef.current = { x: 0, y: 0, zoom: 4 };
-            render();
-          }}
-          className="w-9 h-9 bg-surface border border-line flex items-center justify-center text-xs hover:border-ink transition-colors"
-          title="Reset view"
-        >
-          ⌂
-        </button>
-      </div>
-
-      {/* Selected tile popover */}
-      {selectedTile && (
-        <div className="absolute bottom-0 left-0 right-0 z-20 bg-surface border-t border-line p-4 animate-slide-up">
-          <div className="max-w-md mx-auto">
-            <div className="flex items-start gap-3">
-              <div className="w-16 h-16 border border-line shrink-0">
-                {selectedTile.imageData && (
-                  <img
-                    src={`data:image/png;base64,${selectedTile.imageData}`}
-                    alt="Tile"
-                    className="w-full h-full"
-                    style={{ imageRendering: "pixelated" }}
-                  />
-                )}
-              </div>
-              <div className="flex-1 min-w-0">
-                <div className="text-sm font-medium">{selectedTile.name}</div>
-                <div className="text-xs text-muted mt-0.5">
-                  Position: ({selectedTile.x}, {selectedTile.y})
-                </div>
-                <div className="text-xs text-muted">
-                  {new Date(selectedTile.createdAt).toLocaleDateString()} at{" "}
-                  {new Date(selectedTile.createdAt).toLocaleTimeString()}
-                </div>
-              </div>
-              <button
-                onClick={() => setSelectedTile(null)}
-                className="text-muted hover:text-ink text-lg shrink-0"
-              >
-                ✕
-              </button>
-            </div>
-            {selectedTile.deviceId === deviceIdRef.current && (
-              <button
-                onClick={handleDelete}
-                disabled={deleting}
-                className="mt-3 w-full border border-ink text-ink py-2 text-xs font-medium hover:bg-ink hover:text-surface transition-colors disabled:opacity-50"
-              >
-                {deleting ? "Deleting…" : "Delete My Tile"}
-              </button>
-            )}
-          </div>
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex flex-col items-end sm:flex-row-reverse sm:justify-between sm:p-4">
+        {/* Zoom controls */}
+        <div className="pointer-events-auto flex gap-1 mx-3 mb-3 sm:m-0 sm:flex-col">
+          <button
+            aria-label="Zoom in"
+            onClick={() => {
+              cameraRef.current.zoom = Math.min(16, cameraRef.current.zoom * 1.3);
+              render();
+            }}
+            className="w-11 h-11 bg-surface border border-line flex items-center justify-center text-lg hover:border-ink transition-colors"
+          >
+            +
+          </button>
+          <button
+            aria-label="Zoom out"
+            onClick={() => {
+              cameraRef.current.zoom = Math.max(
+                0.5,
+                cameraRef.current.zoom * 0.7
+              );
+              render();
+            }}
+            className="w-11 h-11 bg-surface border border-line flex items-center justify-center text-lg hover:border-ink transition-colors"
+          >
+            −
+          </button>
+          <button
+            onClick={() => {
+              cameraRef.current = { x: 0, y: 0, zoom: 4 };
+              render();
+            }}
+            className="w-11 h-11 bg-surface border border-line flex items-center justify-center text-xs hover:border-ink transition-colors"
+            aria-label="Reset view"
+            title="Reset view"
+          >
+            ⌂
+          </button>
         </div>
-      )}
+
+        {/* Selected tile popover */}
+        {selectedTile && (
+          <div className="pointer-events-auto w-full max-h-[55dvh] overflow-y-auto bg-surface border-t border-line p-4 sm:w-96 sm:border animate-slide-up">
+            <div className="max-w-md mx-auto">
+              <div className="flex items-start gap-3">
+                <div className="w-16 h-16 border border-line shrink-0">
+                  {selectedTile.imageData && (
+                    <img
+                      src={`data:image/png;base64,${selectedTile.imageData}`}
+                      alt="Tile"
+                      className="w-full h-full"
+                      style={{ imageRendering: "pixelated" }}
+                    />
+                  )}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="text-sm font-medium wrap-anywhere">{selectedTile.name}</div>
+                  <div className="text-xs text-muted mt-0.5">
+                    Position: ({selectedTile.x}, {selectedTile.y})
+                  </div>
+                  <div className="text-xs text-muted">
+                    {new Date(selectedTile.createdAt).toLocaleDateString()} at{" "}
+                    {new Date(selectedTile.createdAt).toLocaleTimeString()}
+                  </div>
+                </div>
+                <button
+                  onClick={() => setSelectedTile(null)}
+                  aria-label="Close tile details"
+                  className="size-11 text-muted hover:text-ink text-lg shrink-0"
+                >
+                  ✕
+                </button>
+              </div>
+              {selectedTile.deviceId === deviceIdRef.current && (
+                <button
+                  onClick={handleDelete}
+                  disabled={deleting}
+                  className="mt-3 w-full border border-ink text-ink py-2 text-xs font-medium hover:bg-ink hover:text-surface transition-colors disabled:opacity-50"
+                >
+                  {deleting ? "Deleting…" : "Delete My Tile"}
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
 
       <style jsx>{`
         @keyframes slideUp {
@@ -555,7 +561,7 @@ export default function GalleryPage() {
   return (
     <Suspense
       fallback={
-        <div className="h-screen w-screen flex items-center justify-center text-muted">
+        <div className="h-dvh w-full flex items-center justify-center text-muted">
           Loading gallery…
         </div>
       }

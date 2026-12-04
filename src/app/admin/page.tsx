@@ -216,7 +216,7 @@ export default function AdminPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
+      <div className="min-h-dvh flex items-center justify-center">
         <div className="text-muted">Loading…</div>
       </div>
     );
@@ -224,7 +224,7 @@ export default function AdminPage() {
 
   if (!authenticated) {
     return (
-      <div className="min-h-screen flex items-center justify-center px-4 py-14">
+      <div className="min-h-dvh flex items-center justify-center px-4 py-14">
         <div className="w-full max-w-sm">
           <h1 className="text-xl font-bold text-center mb-6">Admin Login</h1>
           <form onSubmit={handleLogin} className="space-y-3">
@@ -264,7 +264,7 @@ export default function AdminPage() {
   }
 
   return (
-    <div className="min-h-screen bg-surface">
+    <div className="min-h-dvh bg-surface">
       {/* Header */}
       <div className="theme-toolbar sticky top-0 z-10 bg-surface border-b border-line pl-4 py-3 flex items-center justify-between">
         <h1 className="text-lg font-bold">Admin Panel</h1>
@@ -284,7 +284,7 @@ export default function AdminPage() {
         {/* Edit Position Modal */}
         {editingTile && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30">
-            <div className="bg-surface border border-line p-5 w-full max-w-sm mx-4">
+            <div className="bg-surface border border-line p-5 w-full max-w-sm mx-4 max-h-[calc(100dvh-2rem)] overflow-y-auto">
               <h3 className="text-sm font-bold mb-4">Edit Tile Position</h3>
               <div className="flex items-center gap-3 mb-4">
                 <div className="w-12 h-12 border border-line shrink-0">
@@ -298,15 +298,15 @@ export default function AdminPage() {
                   )}
                 </div>
                 <div>
-                  <div className="text-xs font-medium">{editingTile.name}</div>
-                  <div className="text-[10px] text-muted">
+                  <div className="text-sm font-medium wrap-anywhere">{editingTile.name}</div>
+                  <div className="text-xs text-muted">
                     Current: ({editingTile.x}, {editingTile.y})
                   </div>
                 </div>
               </div>
               <div className="flex gap-2 mb-4">
-                <div className="flex-1">
-                  <label className="block text-[10px] text-muted uppercase tracking-wider mb-1">
+                <div className="min-w-0 flex-1">
+                  <label className="block text-xs text-muted uppercase tracking-wider mb-1">
                     X
                   </label>
                   <input
@@ -316,8 +316,8 @@ export default function AdminPage() {
                     className="w-full border border-line px-3 py-2 text-sm focus:outline-none focus:border-ink"
                   />
                 </div>
-                <div className="flex-1">
-                  <label className="block text-[10px] text-muted uppercase tracking-wider mb-1">
+                <div className="min-w-0 flex-1">
+                  <label className="block text-xs text-muted uppercase tracking-wider mb-1">
                     Y
                   </label>
                   <input
@@ -348,11 +348,11 @@ export default function AdminPage() {
         )}
 
         {/* Repack + Ban section */}
-        <div className="flex gap-4 flex-wrap">
+        <div className="grid gap-4 sm:grid-cols-2">
           {/* Repack */}
-          <div className="border border-line p-4 flex-1 min-w-[250px]">
+          <div className="min-w-0 border border-line p-4">
             <h2 className="text-sm font-bold mb-2">Repack Grid</h2>
-            <p className="text-[10px] text-muted mb-3">
+            <p className="text-xs text-muted mb-3">
               Removes all gaps in the spiral. Run after deleting, hiding, or moving tiles.
             </p>
             <button
@@ -369,7 +369,7 @@ export default function AdminPage() {
           </div>
 
           {/* Ban */}
-          <div className="border border-line p-4 flex-1 min-w-[250px]">
+          <div className="min-w-0 border border-line p-4">
             <h2 className="text-sm font-bold mb-2">Ban / Unban Device</h2>
             <div className="flex gap-2 flex-wrap">
               <input
@@ -408,13 +408,13 @@ export default function AdminPage() {
 
         {/* Search */}
         <div>
-          <form onSubmit={handleSearch} className="flex gap-2">
+          <form onSubmit={handleSearch} className="flex flex-wrap gap-2">
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search by name or device ID…"
-              className="flex-1 border border-line px-3 py-2 text-xs focus:outline-none focus:border-ink"
+              className="min-w-0 flex-[1_1_10rem] border border-line px-3 py-2 text-sm focus:outline-none focus:border-ink"
             />
             <button
               type="submit"
@@ -482,7 +482,7 @@ export default function AdminPage() {
               {tiles.map((tile) => (
                 <div
                   key={tile.id}
-                  className="px-4 py-3 flex items-center gap-3"
+                  className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 px-3 py-3 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:px-4"
                 >
                   <div className="w-10 h-10 border border-line shrink-0">
                     {tile.imageData && (
@@ -495,10 +495,10 @@ export default function AdminPage() {
                     )}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <div className="text-xs font-medium">
+                    <div className="text-sm font-medium wrap-anywhere">
                       {tile.name}
                       <span
-                        className={`ml-2 text-[10px] px-1.5 py-0.5 border ${
+                        className={`ml-2 text-xs px-1.5 py-0.5 border ${
                           tile.status === "active"
                             ? "text-ink border-line"
                             : "text-muted border-line bg-subtle"
@@ -507,18 +507,18 @@ export default function AdminPage() {
                         {tile.status}
                       </span>
                     </div>
-                    <div className="text-[10px] text-muted mt-0.5 truncate">
+                    <div className="text-xs text-muted mt-0.5 truncate">
                       ({tile.x},{tile.y}) · #{tile.n} ·{" "}
                       {new Date(tile.createdAt).toLocaleString()}
                     </div>
-                    <div className="text-[10px] text-muted truncate">
+                    <div className="text-xs text-muted truncate">
                       Device: {tile.deviceId}
                     </div>
                   </div>
-                  <div className="flex gap-1 shrink-0 flex-wrap justify-end">
+                  <div className="col-span-2 flex flex-wrap gap-2 sm:col-span-1 sm:justify-end">
                     <button
                       onClick={() => openEditPosition(tile)}
-                      className="text-[10px] border border-line px-2 py-1 hover:border-ink"
+                      className="min-h-9 text-xs border border-line px-2 py-1 hover:border-ink"
                     >
                       Move
                     </button>
@@ -531,7 +531,7 @@ export default function AdminPage() {
                             true
                           )
                         }
-                        className="text-[10px] border border-line px-2 py-1 hover:border-ink"
+                        className="min-h-9 text-xs border border-line px-2 py-1 hover:border-ink"
                       >
                         Hide
                       </button>
@@ -544,7 +544,7 @@ export default function AdminPage() {
                             true
                           )
                         }
-                        className="text-[10px] border border-line px-2 py-1 hover:border-ink"
+                        className="min-h-9 text-xs border border-line px-2 py-1 hover:border-ink"
                       >
                         Unhide
                       </button>
@@ -559,7 +559,7 @@ export default function AdminPage() {
                           );
                         }
                       }}
-                      className="text-[10px] border border-ink bg-ink text-surface px-2 py-1 hover:bg-emphasis"
+                      className="min-h-9 text-xs border border-ink bg-ink text-surface px-2 py-1 hover:bg-emphasis"
                     >
                       Delete
                     </button>
@@ -568,7 +568,7 @@ export default function AdminPage() {
                         setBanDeviceId(tile.deviceId);
                         window.scrollTo({ top: 0, behavior: "smooth" });
                       }}
-                      className="text-[10px] border border-line px-2 py-1 hover:border-ink"
+                      className="min-h-9 text-xs border border-line px-2 py-1 hover:border-ink"
                     >
                       Ban
                     </button>

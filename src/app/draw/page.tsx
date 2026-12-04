@@ -94,16 +94,16 @@ export default function DrawPage() {
     }
   }, [router]);
 
-  // Calculate cell size based on viewport
+  // Match the bitmap to the displayed board while keeping each pixel cell square.
   useEffect(() => {
-    const updateSize = () => {
-      const maxWidth = Math.min(window.innerWidth - 32, 480);
-      const size = Math.floor(maxWidth / GRID_SIZE);
-      setCellSize(Math.max(size, 8));
-    };
-    updateSize();
-    window.addEventListener("resize", updateSize);
-    return () => window.removeEventListener("resize", updateSize);
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const observer = new ResizeObserver(([entry]) => {
+      const pixels = entry.contentRect.width * (window.devicePixelRatio || 1);
+      setCellSize(Math.max(1, Math.round(pixels / GRID_SIZE)));
+    });
+    observer.observe(canvas);
+    return () => observer.disconnect();
   }, []);
 
   // Render canvas
@@ -127,7 +127,7 @@ export default function DrawPage() {
 
     // Draw grid lines
     ctx.strokeStyle = "#e0e0e0";
-    ctx.lineWidth = 0.5;
+    ctx.lineWidth = 0.5 * totalSize / (canvas.clientWidth || totalSize);
     for (let i = 0; i <= GRID_SIZE; i++) {
       ctx.beginPath();
       ctx.moveTo(i * cellSize, 0);
@@ -156,13 +156,13 @@ export default function DrawPage() {
         clientY = e.clientY;
       }
 
-      const x = Math.floor((clientX - rect.left) / cellSize);
-      const y = Math.floor((clientY - rect.top) / cellSize);
+      const x = Math.floor(((clientX - rect.left) / rect.width) * GRID_SIZE);
+      const y = Math.floor(((clientY - rect.top) / rect.height) * GRID_SIZE);
 
       if (x < 0 || x >= GRID_SIZE || y < 0 || y >= GRID_SIZE) return null;
       return { x, y };
     },
-    [cellSize]
+    []
   );
 
   const applyTool = useCallback(
@@ -267,20 +267,19 @@ export default function DrawPage() {
   const totalSize = cellSize * GRID_SIZE;
 
   return (
-    <div className="min-h-screen flex flex-col bg-surface">
+    <div className="drawing-page flex flex-col bg-surface">
       {/* Top toolbar */}
-      <div className="theme-toolbar sticky top-0 z-10 flex items-center bg-surface border-b border-line pl-3 py-2">
-        <div className="flex items-center gap-2 overflow-x-auto">
-          <button
-            onClick={() => router.push("/")}
-            className="text-xs border border-line px-3 py-1.5 hover:border-ink transition-colors shrink-0"
-          >
-            ← Back
-          </button>
-          <div className="w-px h-6 bg-line" />
+      <div className="drawing-toolbar theme-toolbar z-10 bg-surface border-b border-line">
+        <button
+          onClick={() => router.push("/")}
+          className="justify-self-start border border-line px-3 text-sm hover:border-ink"
+        >
+          ← Back
+        </button>
+        <div className="drawing-tools">
           <button
             onClick={() => setTool("pen")}
-            className={`text-xs px-3 py-1.5 border transition-colors shrink-0 ${
+            className={`text-sm px-2 sm:px-3 border transition-colors ${
               tool === "pen"
                 ? "bg-ink text-surface border-ink"
                 : "border-line hover:border-ink"
@@ -290,7 +289,7 @@ export default function DrawPage() {
           </button>
           <button
             onClick={() => setTool("eraser")}
-            className={`text-xs px-3 py-1.5 border transition-colors shrink-0 ${
+            className={`text-sm px-2 sm:px-3 border transition-colors ${
               tool === "eraser"
                 ? "bg-ink text-surface border-ink"
                 : "border-line hover:border-ink"
@@ -300,7 +299,7 @@ export default function DrawPage() {
           </button>
           <button
             onClick={() => setTool("fill")}
-            className={`text-xs px-3 py-1.5 border transition-colors shrink-0 ${
+            className={`text-sm px-2 sm:px-3 border transition-colors ${
               tool === "fill"
                 ? "bg-ink text-surface border-ink"
                 : "border-line hover:border-ink"
@@ -308,75 +307,72 @@ export default function DrawPage() {
           >
             Fill
           </button>
-          <div className="w-px h-6 bg-line" />
           <button
             onClick={handleUndo}
             disabled={history.length === 0}
-            className="text-xs border border-line px-3 py-1.5 hover:border-ink transition-colors disabled:opacity-30 shrink-0"
+            className="text-sm border border-line px-2 sm:px-3 hover:border-ink transition-colors disabled:opacity-30 shrink-0"
           >
             Undo
           </button>
           <button
             onClick={handleClear}
-            className="text-xs border border-line px-3 py-1.5 hover:border-ink transition-colors shrink-0"
+            className="text-sm border border-line px-2 sm:px-3 hover:border-ink transition-colors shrink-0"
           >
             Clear
           </button>
         </div>
       </div>
 
-      {/* Canvas area */}
-      <div className="flex-1 flex items-center justify-center p-4">
-        <canvas
-          ref={canvasRef}
-          width={totalSize}
-          height={totalSize}
-          className="touch-draw border border-line"
-          style={{ width: totalSize, height: totalSize, imageRendering: "pixelated" }}
-          onMouseDown={handlePointerDown}
-          onMouseMove={handlePointerMove}
-          onMouseUp={handlePointerUp}
-          onMouseLeave={handlePointerUp}
-          onTouchStart={handlePointerDown}
-          onTouchMove={handlePointerMove}
-          onTouchEnd={handlePointerUp}
-        />
-      </div>
-
-      {/* Palette */}
-      <div className="px-4 pb-2">
-        <div className="flex flex-wrap gap-1 justify-center">
-          {PALETTE.map((c) => (
-            <button
-              key={c}
-              onClick={() => {
-                setColor(c);
-                if (tool === "eraser") setTool("pen");
-              }}
-              className={`w-8 h-8 border-2 transition-all ${
-                color === c && tool !== "eraser"
-                  ? "border-ink scale-110"
-                  : "border-line"
-              }`}
-              style={{ backgroundColor: c }}
-            />
-          ))}
+      <div className="drawing-workspace">
+        <div className="drawing-stage">
+          <canvas
+            ref={canvasRef}
+            width={totalSize}
+            height={totalSize}
+            className="drawing-canvas touch-draw"
+            onMouseDown={handlePointerDown}
+            onMouseMove={handlePointerMove}
+            onMouseUp={handlePointerUp}
+            onMouseLeave={handlePointerUp}
+            onTouchStart={handlePointerDown}
+            onTouchMove={handlePointerMove}
+            onTouchEnd={handlePointerUp}
+          />
         </div>
-      </div>
 
-      {/* Submit area */}
-      <div className="sticky bottom-0 bg-surface border-t border-line p-3">
-        {!canSubmit ? (
-          <div className="text-center text-xs text-muted py-2">{limitMsg}</div>
-        ) : (
-          <button
-            onClick={handleSubmit}
-            disabled={submitting}
-            className="w-full bg-ink text-surface py-3 text-sm font-medium disabled:opacity-50 hover:bg-emphasis transition-colors"
-          >
-            {submitting ? "Submitting…" : "Submit Tile"}
-          </button>
-        )}
+        <div className="drawing-controls">
+          <div className="drawing-palette" role="group" aria-label="Tile colors">
+            {PALETTE.map((c) => (
+              <button
+                key={c}
+                aria-label={`Use color ${c}`}
+                aria-pressed={color === c && tool !== "eraser"}
+                onClick={() => {
+                  setColor(c);
+                  if (tool === "eraser") setTool("pen");
+                }}
+                className={`aspect-square w-full border-2 transition-transform ${
+                  color === c && tool !== "eraser"
+                    ? "border-ink scale-110"
+                    : "border-line"
+                }`}
+                style={{ backgroundColor: c }}
+              />
+            ))}
+          </div>
+
+          {!canSubmit ? (
+            <div className="text-center text-sm text-muted py-2">{limitMsg}</div>
+          ) : (
+            <button
+              onClick={handleSubmit}
+              disabled={submitting}
+              className="w-full bg-ink text-surface py-3 text-sm font-medium disabled:opacity-50 hover:bg-emphasis transition-colors"
+            >
+              {submitting ? "Submitting…" : "Submit Tile"}
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );

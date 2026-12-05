@@ -127,7 +127,9 @@ html, body {
 
 .drawing-palette {
   display: grid;
-  grid-template-columns: repeat(16, minmax(0, 1fr));
+  grid-template-columns: repeat(11, minmax(0, 1fr));
+  width: min(100%, 28rem);
+  justify-self: center;
   gap: .35rem;
 }
 
@@ -135,7 +137,6 @@ html, body {
   .drawing-palette {
     grid-template-columns: repeat(8, minmax(0, 1fr));
     width: min(100%, 22rem);
-    justify-self: center;
   }
 }
 
@@ -158,9 +159,8 @@ html, body {
   }
 
   .drawing-palette {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     width: min(100%, 11rem);
-    justify-self: center;
   }
 }
 
